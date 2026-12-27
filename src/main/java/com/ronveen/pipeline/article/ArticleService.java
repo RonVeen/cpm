@@ -31,17 +31,20 @@ public class ArticleService {
     private final ArticleRepository articleRepository;
     private final ArtefactRepository artefactRepository;
     private final ArtefactTypeRepository artefactTypeRepository;
+    private final ContentTypeArtefactRepository contentTypeArtefactRepository;
     private final Clock clock;
 
     public ArticleService(
             ArticleRepository articleRepository,
             ArtefactRepository artefactRepository,
             ArtefactTypeRepository artefactTypeRepository,
+            ContentTypeArtefactRepository contentTypeArtefactRepository,
             Clock clock
     ) {
         this.articleRepository = articleRepository;
         this.artefactRepository = artefactRepository;
         this.artefactTypeRepository = artefactTypeRepository;
+        this.contentTypeArtefactRepository = contentTypeArtefactRepository;
         this.clock = clock;
     }
 
@@ -82,11 +85,7 @@ public class ArticleService {
 
     @Transactional(readOnly = true)
     public Set<Long> defaultArtefactTypeIds(ArticleType articleType) {
-        List<String> defaultCodes = ArticleTemplates.defaultArtefactCodes(articleType);
-        return artefactTypeRepository.findByCodeInOrderBySortOrderAsc(defaultCodes).stream()
-                .filter(ArtefactType::active)
-                .map(ArtefactType::id)
-                .collect(Collectors.toCollection(LinkedHashSet::new));
+        return contentTypeArtefactRepository.findActiveArtefactTypeIds(articleType);
     }
 
     @Transactional

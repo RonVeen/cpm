@@ -34,6 +34,7 @@ class FlywayMigrationIntegrationTest {
                 "articles",
                 "article_categories",
                 "article_artefacts",
+                "content_type_artefacts",
                 "flyway_schema_history"
         );
 
@@ -63,7 +64,20 @@ class FlywayMigrationIntegrationTest {
         assertThat(indexes).contains(
                 "idx_articles_active_target_date",
                 "idx_article_artefacts_due_open",
-                "idx_article_categories_category"
+                "idx_article_categories_category",
+                "idx_content_type_artefacts_artefact_type"
         );
+
+        List<String> articleDefaults = jdbcTemplate.queryForList(
+                """
+                SELECT at.code
+                FROM content_type_artefacts cta
+                JOIN artefact_types at ON at.id = cta.artefact_type_id
+                WHERE cta.article_type = 'ARTICLE'
+                ORDER BY at.sort_order
+                """,
+                String.class
+        );
+        assertThat(articleDefaults).containsExactly("BLOG", "LINKEDIN", "MEDIUM", "SUBSTACK");
     }
 }

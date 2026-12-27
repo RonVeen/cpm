@@ -20,7 +20,10 @@ public interface ArtefactRepository extends ListCrudRepository<ArticleArtefact, 
             SELECT aa.*
             FROM article_artefacts aa
             JOIN articles a ON a.id = aa.article_id
-            WHERE aa.status <> 'DONE' AND a.archived = FALSE
+            JOIN artefact_types at ON at.id = aa.artefact_type_id
+            WHERE aa.status <> 'DONE'
+              AND a.archived = FALSE
+              AND at.active = TRUE
             ORDER BY aa.due_date ASC NULLS LAST, aa.created_at ASC
             """)
     List<ArticleArtefact> findAllOpenForActiveArticles();

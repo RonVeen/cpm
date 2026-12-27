@@ -1,5 +1,6 @@
 package com.ronveen.pipeline.artefact;
 
+import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.ListCrudRepository;
 
 import java.util.Collection;
@@ -10,9 +11,12 @@ public interface ArtefactTypeRepository extends ListCrudRepository<ArtefactType,
 
     List<ArtefactType> findAllByOrderBySortOrderAscNameAsc();
 
+    @Query("SELECT * FROM artefact_types WHERE active = TRUE ORDER BY sort_order ASC, name ASC")
     List<ArtefactType> findByActiveTrueOrderBySortOrderAscNameAsc();
 
     Optional<ArtefactType> findByCode(String code);
+
+    boolean existsByCode(String code);
 
     List<ArtefactType> findByCodeInOrderBySortOrderAsc(Collection<String> codes);
 }
