@@ -47,7 +47,7 @@
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap gap-2">
                                 @for(ArtefactType artefactType : artefactTypes)
-                                    <label class="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium transition hover:bg-slate-50 ${artefactType.active() ? "bg-white text-slate-800" : "bg-slate-50 text-slate-400"}">
+                                    <label class="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 transition hover:bg-slate-50">
                                         <input type="checkbox"
                                                name="artefactTypeIds"
                                                value="${artefactType.id()}"
@@ -55,9 +55,6 @@
                                                form="ct-form-${articleType.name()}"
                                                class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                                         <span>${artefactType.name()}</span>
-                                        @if(!artefactType.active())
-                                            <span class="rounded bg-slate-200 px-1 py-0.5 text-[10px] text-slate-500">Inactive</span>
-                                        @endif
                                     </label>
                                 @endfor
                             </div>

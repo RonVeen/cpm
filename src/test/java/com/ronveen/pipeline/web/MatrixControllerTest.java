@@ -381,6 +381,11 @@ class MatrixControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("YouTube")))
                     .andExpect(content().string(not(containsString("Bluesky Thread!"))));
+
+            mockMvc.perform(get("/settings/content-types"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("YouTube")))
+                    .andExpect(content().string(not(containsString("Bluesky Thread!"))));
         } finally {
             articleRepository.deleteAll();
             contentTypeArtefactRepository.replaceArtefactTypes(ArticleType.VIDEO, originalVideoDefaults);

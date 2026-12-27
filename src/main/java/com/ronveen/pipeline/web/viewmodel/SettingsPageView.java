@@ -13,4 +13,9 @@ public record SettingsPageView(
         List<ArtefactType> artefactTypes,
         Map<ArticleType, Set<Long>> contentTypeArtefacts
 ) {
+    public List<ArtefactType> activeArtefactTypes() {
+        return artefactTypes.stream()
+                .filter(ArtefactType::active)
+                .toList();
+    }
 }

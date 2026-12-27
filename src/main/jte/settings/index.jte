@@ -92,7 +92,7 @@
                     </p>
                 </div>
                 @template.settings._content_type_artefacts(
-                    artefactTypes = page.artefactTypes(),
+                    artefactTypes = page.activeArtefactTypes(),
                     contentTypeArtefacts = page.contentTypeArtefacts()
                 )
             </section>

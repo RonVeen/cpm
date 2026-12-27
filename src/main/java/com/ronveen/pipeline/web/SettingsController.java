@@ -174,7 +174,7 @@ public class SettingsController {
 
     @GetMapping("/content-types")
     public String contentTypesFragment(Model model) {
-        model.addAttribute("artefactTypes", artefactTypeRepository.findAllByOrderBySortOrderAscNameAsc());
+        model.addAttribute("artefactTypes", artefactTypeRepository.findByActiveTrueOrderBySortOrderAscNameAsc());
         model.addAttribute("contentTypeArtefacts", contentTypeArtefactRepository.findAllMappings());
         return "settings/_content_type_artefacts";
     }
@@ -200,7 +200,7 @@ public class SettingsController {
         }
 
         if ("true".equalsIgnoreCase(hxRequest)) {
-            model.addAttribute("artefactTypes", artefactTypeRepository.findAllByOrderBySortOrderAscNameAsc());
+            model.addAttribute("artefactTypes", artefactTypeRepository.findByActiveTrueOrderBySortOrderAscNameAsc());
             model.addAttribute("contentTypeArtefacts", contentTypeArtefactRepository.findAllMappings());
             model.addAttribute("contentTypeSuccess", success);
             model.addAttribute("contentTypeError", error);
