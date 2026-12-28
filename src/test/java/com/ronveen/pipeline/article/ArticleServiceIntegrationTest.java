@@ -48,6 +48,9 @@ class ArticleServiceIntegrationTest {
     private ArtefactTypeRepository artefactTypeRepository;
 
     @Autowired
+    private ContentTypeArtefactRepository contentTypeArtefactRepository;
+
+    @Autowired
     private CategoryRepository categoryRepository;
 
     @Autowired
@@ -291,40 +294,57 @@ class ArticleServiceIntegrationTest {
     }
 
     @Test
-    void customArtefactTypeCanBeAddedAndEvaluatedForWarnings() {
+    void customArtefactTypeGeneratesUppercaseCodeAndCanBeAssignedToContentType() {
         ArtefactType newsletter = artefactTypeRepository.save(
-                ArtefactType.createCustom("Newsletter Blurb", 2, 80)
+                ArtefactType.createCustom("Newsletter Blurb!", 2, 80)
         );
+        Set<Long> originalVideoDefaults = contentTypeArtefactRepository.findActiveArtefactTypeIds(ArticleType.VIDEO);
         try {
+            assertThat(newsletter.code()).isEqualTo("NEWSLETTERBLURB");
+
+            Map<String, ArtefactType> typesByCode = artefactTypesByCode();
+            Long youtubeId = typesByCode.get("YOUTUBE").id();
+
+            // Configure VIDEO to require YOUTUBE + custom NEWSLETTERBLURB
+            contentTypeArtefactRepository.replaceArtefactTypes(
+                    ArticleType.VIDEO,
+                    List.of(youtubeId, newsletter.id())
+            );
+
             LocalDate pastTarget = LocalDate.of(2026, 12, 10);
-            Article article = articleService.createArticle(new ArticleService.CreateArticleRequest(
-                    "Custom Artefact Type Test",
+            Article video = articleService.createArticle(new ArticleService.CreateArticleRequest(
+                    "Custom Content Type Deliverables Test",
                     null,
-                    ArticleType.SOCIAL,
+                    ArticleType.VIDEO,
                     ArticleStatus.DRAFT,
                     pastTarget,
                     null,
                     null,
                     Set.of(),
-                    Set.of()
+                    null
             ));
 
-            ArticleArtefact added = articleService.addArtefact(article.id(), newsletter.id());
-            assertThat(added.dueDate()).isEqualTo(pastTarget.plusDays(2));
+            List<ArtefactWithType> artefacts = articleService.findArtefactsWithType(video.id());
+            assertThat(artefacts)
+                    .extracting(a -> a.type().code())
+                    .containsExactly("YOUTUBE", "NEWSLETTERBLURB");
 
-            List<ArtefactWithType> artefacts = articleService.findArtefactsWithType(article.id());
+            ArticleArtefact newsletterArtefact = artefacts.get(1).artefact();
+            assertThat(newsletterArtefact.dueDate()).isEqualTo(pastTarget.plusDays(2));
+
             List<PipelineWarning> warnings = healthEvaluator.evaluate(
-                    article,
+                    video,
                     artefacts,
                     LocalDate.of(2026, 12, 17)
             );
             assertThat(warnings)
                     .extracting(PipelineWarning::code)
-                    .containsExactly(WarningCode.OVERDUE);
+                    .contains(WarningCode.OVERDUE);
 
-            articleService.removeArtefact(added.id());
-            assertThat(artefactRepository.findByArticleId(article.id())).isEmpty();
+            articleService.removeArtefact(newsletterArtefact.id());
+            assertThat(artefactRepository.findByArticleId(video.id())).hasSize(1);
         } finally {
+            contentTypeArtefactRepository.replaceArtefactTypes(ArticleType.VIDEO, originalVideoDefaults);
             articleRepository.deleteAll();
             artefactTypeRepository.deleteById(newsletter.id());
         }
