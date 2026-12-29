@@ -3,12 +3,17 @@
 @param SettingsPageView page
 @param String flashSuccess = null
 @param String flashError = null
+@param String csrfToken = null
+@param String csrfHeaderName = null
+@param String csrfParameterName = null
 
 @template.layout.main(
     title = "Settings",
     activeNav = "settings",
     flashSuccess = flashSuccess,
     flashError = flashError,
+    csrfToken = csrfToken,
+    csrfHeaderName = csrfHeaderName,
     content = @`
         <div class="mx-auto max-w-5xl space-y-8">
             <div>
@@ -25,6 +30,7 @@
 
                     <form method="post" action="/settings/categories"
                           class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                        @template.layout._csrf(csrfParameterName = csrfParameterName, csrfToken = csrfToken)
                         <h3 class="text-sm font-semibold text-slate-800">Add Category</h3>
                         <div class="mt-3 flex flex-wrap items-end gap-2.5">
                             <div class="flex-1 min-w-[140px]">
@@ -52,6 +58,7 @@
 
                     <form method="post" action="/settings/artefact-types"
                           class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                        @template.layout._csrf(csrfParameterName = csrfParameterName, csrfToken = csrfToken)
                         <h3 class="text-sm font-semibold text-slate-800">Add Custom Artefact Type</h3>
                         <p class="mt-0.5 text-xs text-slate-500">
                             The code is automatically generated from the name in uppercase without spaces or punctuation.

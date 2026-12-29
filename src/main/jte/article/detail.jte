@@ -7,12 +7,17 @@
 @param ArticleDetailView detail
 @param String flashSuccess = null
 @param String flashError = null
+@param String csrfToken = null
+@param String csrfHeaderName = null
+@param String csrfParameterName = null
 
 @template.layout.main(
     title = detail.article().title(),
     activeNav = "matrix",
     flashSuccess = flashSuccess,
     flashError = flashError,
+    csrfToken = csrfToken,
+    csrfHeaderName = csrfHeaderName,
     content = @`
         <div class="mx-auto max-w-5xl space-y-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -33,12 +38,14 @@
 
                 <div class="flex items-center gap-2">
                     <form method="post" action="/articles/${detail.article().id().toString()}/archive">
+                        @template.layout._csrf(csrfParameterName = csrfParameterName, csrfToken = csrfToken)
                         <button type="submit"
                                 class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                             ${detail.article().archived() ? "Unarchive" : "Archive"}
                         </button>
                     </form>
                     <form id="delete-article-form" method="post" action="/articles/${detail.article().id().toString()}/delete">
+                        @template.layout._csrf(csrfParameterName = csrfParameterName, csrfToken = csrfToken)
                         <button type="submit"
                                 class="rounded-lg border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
                             Delete
@@ -51,6 +58,7 @@
                 <section class="lg:col-span-5">
                     <form method="post" action="/articles/${detail.article().id().toString()}"
                           class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        @template.layout._csrf(csrfParameterName = csrfParameterName, csrfToken = csrfToken)
                         <h2 class="text-lg font-semibold text-slate-900">Article Details</h2>
 
                         <div>

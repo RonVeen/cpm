@@ -9,12 +9,16 @@
 @param MatrixPageView page
 @param String flashSuccess = null
 @param String flashError = null
+@param String csrfToken = null
+@param String csrfHeaderName = null
 
 @template.layout.main(
     title = "Pipeline Matrix",
     activeNav = "matrix",
     flashSuccess = flashSuccess,
     flashError = flashError,
+    csrfToken = csrfToken,
+    csrfHeaderName = csrfHeaderName,
     content = @`
         <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

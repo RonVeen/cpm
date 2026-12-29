@@ -4,7 +4,11 @@
 @param String activeNav = "matrix"
 @param String flashSuccess = null
 @param String flashError = null
+@param String csrfToken = null
+@param String csrfHeaderName = null
 @param Content content
+
+!{String hxHeaders = (csrfToken != null && csrfHeaderName != null) ? "{\"" + csrfHeaderName + "\": \"" + csrfToken + "\"}" : null;}
 
 <!DOCTYPE html>
 <html lang="en" class="h-full bg-slate-50 text-slate-900 antialiased">
@@ -12,6 +16,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pipeline">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    @if(csrfToken != null && csrfHeaderName != null)
+        <meta name="csrf-token" content="${csrfToken}">
+        <meta name="csrf-header" content="${csrfHeaderName}">
+    @endif
     <title>${title} | Publishing Pipeline</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
@@ -46,7 +59,7 @@
         }
     </style>
 </head>
-<body class="min-h-full flex flex-col pb-20 md:pb-0">
+<body class="min-h-full flex flex-col pb-20 md:pb-0" hx-headers="${hxHeaders}">
 
 <header class="sticky top-0 z-30 border-b border-slate-200 bg-slate-900 text-white">
     <div class="mx-auto flex max-w-[1600px] items-center justify-between px-4 py-3 sm:px-6">
@@ -138,5 +151,12 @@
     </div>
 </nav>
 
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+    }
+</script>
 </body>
 </html>

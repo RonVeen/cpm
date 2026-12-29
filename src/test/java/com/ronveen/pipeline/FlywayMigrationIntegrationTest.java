@@ -35,6 +35,8 @@ class FlywayMigrationIntegrationTest {
                 "article_categories",
                 "article_artefacts",
                 "content_type_artefacts",
+                "spring_session",
+                "spring_session_attributes",
                 "flyway_schema_history"
         );
 

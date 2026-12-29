@@ -1,0 +1,12 @@
+.git
+.gitignore
+.DS_Store
+target
+jte-classes
+*.iml
+.idea
+.vscode
+compose.yaml
+fly.toml
+content_publishing_pipeline_specification.md
+AGENTS.md

@@ -5,12 +5,16 @@
 @param DueSoonPageView page
 @param String flashSuccess = null
 @param String flashError = null
+@param String csrfToken = null
+@param String csrfHeaderName = null
 
 @template.layout.main(
     title = "Due Soon",
     activeNav = "duesoon",
     flashSuccess = flashSuccess,
     flashError = flashError,
+    csrfToken = csrfToken,
+    csrfHeaderName = csrfHeaderName,
     content = @`
         <div class="mx-auto max-w-2xl">
             <div class="mb-5 flex items-center justify-between gap-3">

@@ -10,12 +10,17 @@
 @param ArticleFormView form
 @param String flashSuccess = null
 @param String flashError = null
+@param String csrfToken = null
+@param String csrfHeaderName = null
+@param String csrfParameterName = null
 
 @template.layout.main(
     title = "New Artefact",
     activeNav = "new",
     flashSuccess = flashSuccess,
     flashError = flashError,
+    csrfToken = csrfToken,
+    csrfHeaderName = csrfHeaderName,
     content = @`
         <div class="mx-auto max-w-3xl">
             <div class="mb-5">
@@ -27,6 +32,7 @@
             </div>
 
             <form method="post" action="/articles" class="space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                @template.layout._csrf(csrfParameterName = csrfParameterName, csrfToken = csrfToken)
                 <input type="hidden" name="artefactSelectionSubmitted" value="true">
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
