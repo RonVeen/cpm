@@ -66,7 +66,7 @@ docker build -t ronveen-pipeline .
 
 | Component | Service | Configuration |
 | :--- | :--- | :--- |
-| **Application** | **Fly.io** (`fra` — Frankfurt) | Multi-stage Java 25 container (`Dockerfile` + `fly.toml`), `512MB` RAM, forced HTTPS, scales to zero when idle (wakes in ~1–2s). |
+| **Application** | **Fly.io** (`fra` — Frankfurt) | Multi-stage Java 25 container (`Dockerfile` + `fly.toml`), `512MB` RAM, forced HTTPS, suspends to snapshot when idle (resumes in <1s). |
 | **Database** | **Neon Serverless PostgreSQL** (`eu-central-1` — Frankfurt) | Free-tier pooled PostgreSQL with SSL required (`sslmode=require`). Flyway runs migrations automatically on boot. |
 | **Authentication** | **GitHub OAuth App** | Restricted to a single numeric GitHub user ID (`APP_ALLOWED_GITHUB_ID`). Sessions are stored in PostgreSQL (`SPRING_SESSION`) for 30 days so scale-to-zero restarts do not log out PWAs. |
 
