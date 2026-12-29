@@ -53,13 +53,13 @@
                 </div>
 
                 <div class="space-y-4 lg:col-span-7">
-                    <h2 class="text-lg font-semibold text-slate-900">Artefact Types</h2>
+                    <h2 class="text-lg font-semibold text-slate-900">Content Types</h2>
                     @template.settings._artefact_types(artefactTypes = page.artefactTypes())
 
                     <form method="post" action="/settings/artefact-types"
                           class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                         @template.layout._csrf(csrfParameterName = csrfParameterName, csrfToken = csrfToken)
-                        <h3 class="text-sm font-semibold text-slate-800">Add Custom Artefact Type</h3>
+                        <h3 class="text-sm font-semibold text-slate-800">Add Custom Content Type</h3>
                         <p class="mt-0.5 text-xs text-slate-500">
                             The code is automatically generated from the name in uppercase without spaces or punctuation.
                         </p>
@@ -95,7 +95,7 @@
                 <div>
                     <h2 class="text-lg font-semibold text-slate-900">Content Type Deliverables</h2>
                     <p class="mt-0.5 text-sm text-slate-500">
-                        Choose which deliverables (including custom artefact types) are required and pre-selected for each content type.
+                        Choose which deliverables (including custom content types) are required and pre-selected for each content type.
                     </p>
                 </div>
                 @template.settings._content_type_artefacts(

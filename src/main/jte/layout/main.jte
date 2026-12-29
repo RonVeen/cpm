@@ -84,7 +84,7 @@
             <a href="/articles/new"
                class="ml-2 inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400">
                 <span aria-hidden="true">+</span>
-                <span>New Artefact</span>
+                <span>New</span>
             </a>
         </nav>
 

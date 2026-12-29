@@ -109,7 +109,7 @@ public class SettingsController {
             RedirectAttributes redirectAttributes
     ) {
         if (name == null || name.isBlank()) {
-            redirectAttributes.addFlashAttribute("flashError", "Artefact type name must not be blank.");
+            redirectAttributes.addFlashAttribute("flashError", "Content type name must not be blank.");
             return "redirect:/settings";
         }
         try {
@@ -118,12 +118,12 @@ public class SettingsController {
             ArtefactType saved = artefactTypeRepository.save(candidate.withCode(uniqueCode));
             redirectAttributes.addFlashAttribute(
                     "flashSuccess",
-                    "Added artefact type \"" + saved.name() + "\" (" + saved.code() + ")."
+                    "Added content type \"" + saved.name() + "\" (" + saved.code() + ")."
             );
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("flashError", ex.getMessage());
         } catch (DataIntegrityViolationException ex) {
-            redirectAttributes.addFlashAttribute("flashError", "Could not add artefact type \"" + name + "\": name or code may already exist.");
+            redirectAttributes.addFlashAttribute("flashError", "Could not add content type \"" + name + "\": name or code may already exist.");
         }
         return "redirect:/settings";
     }
@@ -144,14 +144,14 @@ public class SettingsController {
         String success = null;
         try {
             ArtefactType existing = artefactTypeRepository.findById(id)
-                    .orElseThrow(() -> new NoSuchElementException("Artefact type not found: " + id));
+                    .orElseThrow(() -> new NoSuchElementException("Content type not found: " + id));
             if (name == null || name.isBlank()) {
                 throw new IllegalArgumentException("Name must not be blank.");
             }
             artefactTypeRepository.save(existing.withUpdated(name, defaultOffsetDays, sortOrder, active));
             success = "Updated \"" + name.trim() + "\".";
         } catch (IllegalArgumentException | NoSuchElementException | DataIntegrityViolationException ex) {
-            error = "Could not update artefact type: " + ex.getMessage();
+            error = "Could not update content type: " + ex.getMessage();
         }
 
         if ("true".equalsIgnoreCase(hxRequest)) {

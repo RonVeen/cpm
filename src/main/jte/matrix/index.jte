@@ -30,7 +30,7 @@
             <a href="/articles/new"
                class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
                 <span aria-hidden="true">+</span>
-                <span>New Artefact</span>
+                <span>New</span>
             </a>
         </div>
 
@@ -107,7 +107,7 @@
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <th scope="col" class="sticky left-0 z-20 min-w-[280px] border-r border-slate-200 bg-slate-50 px-4 py-3">
-                                Article
+                                Content
                             </th>
                             @for(ArtefactType col : page.columns())
                                 <th scope="col" class="min-w-[136px] px-3 py-3 text-center">
