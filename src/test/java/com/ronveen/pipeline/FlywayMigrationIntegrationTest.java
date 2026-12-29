@@ -81,5 +81,17 @@ class FlywayMigrationIntegrationTest {
                 String.class
         );
         assertThat(articleDefaults).containsExactly("BLOG", "LINKEDIN", "MEDIUM", "SUBSTACK");
+
+        List<String> blogDefaults = jdbcTemplate.queryForList(
+                """
+                SELECT at.code
+                FROM content_type_artefacts cta
+                JOIN artefact_types at ON at.id = cta.artefact_type_id
+                WHERE cta.article_type = 'BLOG'
+                ORDER BY at.sort_order
+                """,
+                String.class
+        );
+        assertThat(blogDefaults).containsExactly("BLOG", "LINKEDIN", "MEDIUM", "SUBSTACK");
     }
 }

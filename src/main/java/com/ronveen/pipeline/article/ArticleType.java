@@ -2,6 +2,7 @@ package com.ronveen.pipeline.article;
 
 public enum ArticleType {
     ARTICLE("Article"),
+    BLOG("Blog"),
     CONFERENCE_TALK("Conference Talk"),
     MAGAZINE("Magazine"),
     SOCIAL("Social"),

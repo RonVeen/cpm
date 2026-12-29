@@ -138,6 +138,22 @@ class ArticleServiceIntegrationTest {
         assertThat(artefacts)
                 .extracting(a -> a.type().code())
                 .containsExactly("BLOG", "LINKEDIN", "MEDIUM", "SUBSTACK");
+
+        Article blog = articleService.createArticle(new ArticleService.CreateArticleRequest(
+                "Default Blog Post",
+                null,
+                ArticleType.BLOG,
+                ArticleStatus.IDEA,
+                targetDate,
+                null,
+                null,
+                Set.of(),
+                null
+        ));
+        assertThat(articleService.findArticle(blog.id()).type()).isEqualTo(ArticleType.BLOG);
+        assertThat(articleService.findArtefactsWithType(blog.id()))
+                .extracting(a -> a.type().code())
+                .containsExactly("BLOG", "LINKEDIN", "MEDIUM", "SUBSTACK");
     }
 
     @Test
