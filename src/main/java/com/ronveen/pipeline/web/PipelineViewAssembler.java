@@ -77,6 +77,7 @@ public class PipelineViewAssembler {
 
     @Transactional(readOnly = true)
     public MatrixPageView buildMatrixPage(
+            String query,
             ArticleStatus statusFilter,
             ArticleType typeFilter,
             Long categoryIdFilter,
@@ -90,7 +91,10 @@ public class PipelineViewAssembler {
         Map<Long, ArtefactType> activeTypesById = activeColumns.stream()
                 .collect(Collectors.toMap(ArtefactType::id, Function.identity()));
 
+        String normalizedQuery = (query == null || query.isBlank()) ? null : query.trim();
+
         List<Article> filteredArticles = articleService.findArticles(showArchived).stream()
+                .filter(a -> matchesQuery(a, normalizedQuery))
                 .filter(a -> statusFilter == null || a.status() == statusFilter)
                 .filter(a -> typeFilter == null || a.type() == typeFilter)
                 .filter(a -> categoryIdFilter == null || a.categoryIds().contains(categoryIdFilter))
@@ -119,12 +123,28 @@ public class PipelineViewAssembler {
                 activeColumns,
                 rows,
                 allCategories,
+                normalizedQuery,
                 statusFilter,
                 typeFilter,
                 categoryIdFilter,
                 showArchived,
                 today
         );
+    }
+
+    public static boolean matchesQuery(Article article, String normalizedQuery) {
+        if (normalizedQuery == null || normalizedQuery.isBlank()) {
+            return true;
+        }
+        String needle = normalizedQuery.toLowerCase(java.util.Locale.ROOT);
+        return containsIgnoreCase(article.referenceKey(), needle)
+                || containsIgnoreCase(article.title(), needle)
+                || containsIgnoreCase(article.slug(), needle)
+                || containsIgnoreCase(article.notes(), needle);
+    }
+
+    private static boolean containsIgnoreCase(String field, String lowercaseNeedle) {
+        return field != null && field.toLowerCase(java.util.Locale.ROOT).contains(lowercaseNeedle);
     }
 
     @Transactional(readOnly = true)

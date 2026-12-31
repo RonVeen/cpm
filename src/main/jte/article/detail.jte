@@ -24,6 +24,9 @@
                 <div>
                     <a href="/matrix" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">&larr; Back to Matrix</a>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-semibold tracking-tight text-indigo-700 ring-1 ring-inset ring-indigo-200">
+                            ${detail.article().referenceKey()}
+                        </span>
                         <h1 class="text-2xl font-bold tracking-tight text-slate-900">${detail.article().title()}</h1>
                         <span class="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold ${UiFormatters.articleStatusBadgeClasses(detail.article().status())}">
                             ${detail.article().status().displayName()}

@@ -35,6 +35,7 @@ class FlywayMigrationIntegrationTest {
                 "article_categories",
                 "article_artefacts",
                 "content_type_artefacts",
+                "content_key_sequences",
                 "spring_session",
                 "spring_session_attributes",
                 "flyway_schema_history"
@@ -67,8 +68,21 @@ class FlywayMigrationIntegrationTest {
                 "idx_articles_active_target_date",
                 "idx_article_artefacts_due_open",
                 "idx_article_categories_category",
-                "idx_content_type_artefacts_artefact_type"
+                "idx_content_type_artefacts_artefact_type",
+                "idx_articles_reference_key_upper"
         );
+
+        String referenceKeyNullable = jdbcTemplate.queryForObject(
+                """
+                SELECT is_nullable
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND table_name = 'articles'
+                  AND column_name = 'reference_key'
+                """,
+                String.class
+        );
+        assertThat(referenceKeyNullable).isEqualTo("NO");
 
         List<String> articleDefaults = jdbcTemplate.queryForList(
                 """

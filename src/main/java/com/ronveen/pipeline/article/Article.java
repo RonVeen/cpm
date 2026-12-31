@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 @Table("articles")
 public record Article(
         @Id UUID id,
+        String referenceKey,
         String title,
         String slug,
         ArticleType type,
@@ -37,6 +38,7 @@ public record Article(
     }
 
     public static Article create(
+            String referenceKey,
             String title,
             String slug,
             ArticleType type,
@@ -51,6 +53,7 @@ public record Article(
         ArticleStatus resolvedStatus = (status == null) ? ArticleStatus.IDEA : status;
         return new Article(
                 null,
+                normalizeRequired(referenceKey, "referenceKey"),
                 normalizeRequired(title, "title"),
                 normalizeOptional(slug),
                 type,
@@ -80,6 +83,7 @@ public record Article(
         Objects.requireNonNull(status, "status must not be null");
         return new Article(
                 this.id,
+                this.referenceKey,
                 normalizeRequired(title, "title"),
                 normalizeOptional(slug),
                 type,
@@ -97,6 +101,7 @@ public record Article(
     public Article withArchived(boolean archived, Instant now) {
         return new Article(
                 this.id,
+                this.referenceKey,
                 this.title,
                 this.slug,
                 this.type,

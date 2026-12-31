@@ -75,7 +75,10 @@ public class ArticleController {
                 resolvedCategories,
                 resolvedArtefactTypes
         ));
-        redirectAttributes.addFlashAttribute("flashSuccess", "Created \"" + created.title() + "\".");
+        redirectAttributes.addFlashAttribute(
+                "flashSuccess",
+                "Created " + created.referenceKey() + " — \"" + created.title() + "\"."
+        );
         return "redirect:/matrix";
     }
 

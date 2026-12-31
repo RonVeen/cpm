@@ -217,7 +217,7 @@ class MatrixControllerTest {
         Map<String, ArtefactType> typesByCode = artefactTypesByCode();
         LocalDate today = LocalDate.now(clock);
 
-        articleService.createArticle(new ArticleService.CreateArticleRequest(
+        Article overdueArticle = articleService.createArticle(new ArticleService.CreateArticleRequest(
                 "Overdue Java Post",
                 null,
                 ArticleType.ARTICLE,
@@ -229,7 +229,7 @@ class MatrixControllerTest {
                 Set.of(typesByCode.get("BLOG").id())
         ));
 
-        articleService.createArticle(new ArticleService.CreateArticleRequest(
+        Article upcomingVideo = articleService.createArticle(new ArticleService.CreateArticleRequest(
                 "Upcoming Video",
                 null,
                 ArticleType.VIDEO,
@@ -243,13 +243,22 @@ class MatrixControllerTest {
 
         mockMvc.perform(get("/matrix").param("categoryId", javaCat.id().toString()))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString(overdueArticle.referenceKey())))
                 .andExpect(content().string(containsString("Overdue Java Post")))
                 .andExpect(content().string(not(containsString("Upcoming Video"))));
+
+        mockMvc.perform(get("/matrix").param("q", upcomingVideo.referenceKey()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(upcomingVideo.referenceKey())))
+                .andExpect(content().string(containsString("Upcoming Video")))
+                .andExpect(content().string(not(containsString("Overdue Java Post"))));
 
         mockMvc.perform(get("/due-soon"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Overdue")))
                 .andExpect(content().string(containsString("Next 7 Days")))
+                .andExpect(content().string(containsString(overdueArticle.referenceKey())))
+                .andExpect(content().string(containsString(upcomingVideo.referenceKey())))
                 .andExpect(content().string(containsString("Overdue Java Post")))
                 .andExpect(content().string(containsString("Upcoming Video")));
     }
@@ -275,8 +284,10 @@ class MatrixControllerTest {
                 .andExpect(redirectedUrl("/matrix"));
 
         Article created = articleRepository.findAll().getFirst();
+        assertThat(created.referenceKey()).matches("ART-\\d{4}");
         mockMvc.perform(get("/articles/{id}", created.id()))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString(created.referenceKey())))
                 .andExpect(content().string(containsString("JTE + HTMX in Spring Boot 4")))
                 .andExpect(content().string(containsString("Deliverables (1)")));
 

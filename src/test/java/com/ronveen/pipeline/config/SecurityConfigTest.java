@@ -88,6 +88,9 @@ class SecurityConfigTest {
 
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk());
+
+        mockMvc.perform(get("/actuator/health/liveness"))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -146,6 +149,17 @@ class SecurityConfigTest {
                         .header("HX-Target", "article-row-" + article.id()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("In Progress")));
+    }
+
+    @Test
+    void apiFailsClosedWhenApiTokenIsNotConfigured() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/v1/content")
+                        .header("Authorization", "Bearer anything"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string(containsString("Unauthorized")))
+                .andReturn();
+
+        assertThat(result.getRequest().getSession(false)).isNull();
     }
 
     @Test

@@ -93,10 +93,19 @@ class ArticleServiceIntegrationTest {
         ));
 
         assertThat(created.id()).isNotNull();
+        assertThat(created.referenceKey()).matches("ART-\\d{4}");
 
         Article reloaded = articleService.findArticle(created.id());
+        assertThat(reloaded.referenceKey()).isEqualTo(created.referenceKey());
         assertThat(reloaded.title()).isEqualTo("Spring Boot 4 and Java 25");
         assertThat(reloaded.categoryIds()).containsExactlyInAnyOrder(javaCategory.id(), aiCategory.id());
+
+        // Lookup by UUID and case-insensitive reference key preserves categories
+        assertThat(articleService.findArticleByIdOrKey(created.id().toString()).referenceKey())
+                .isEqualTo(created.referenceKey());
+        Article foundByLowerKey = articleService.findArticleByIdOrKey(created.referenceKey().toLowerCase());
+        assertThat(foundByLowerKey.id()).isEqualTo(created.id());
+        assertThat(foundByLowerKey.categoryIds()).containsExactlyInAnyOrder(javaCategory.id(), aiCategory.id());
 
         List<ArtefactWithType> artefacts = articleService.findArtefactsWithType(created.id());
         assertThat(artefacts).hasSize(6);
@@ -151,9 +160,39 @@ class ArticleServiceIntegrationTest {
                 null
         ));
         assertThat(articleService.findArticle(blog.id()).type()).isEqualTo(ArticleType.BLOG);
+        assertThat(blog.referenceKey()).matches("BLOG-\\d{4}");
         assertThat(articleService.findArtefactsWithType(blog.id()))
                 .extracting(a -> a.type().code())
                 .containsExactly("BLOG", "LINKEDIN", "MEDIUM", "SUBSTACK");
+
+        // Second blog gets sequential key; changing type later preserves referenceKey immutably
+        Article secondBlog = articleService.createArticle(new ArticleService.CreateArticleRequest(
+                "Second Blog Post",
+                null,
+                ArticleType.BLOG,
+                ArticleStatus.IDEA,
+                targetDate,
+                null,
+                null,
+                Set.of(),
+                null
+        ));
+        long firstNum = Long.parseLong(blog.referenceKey().substring("BLOG-".length()));
+        long secondNum = Long.parseLong(secondBlog.referenceKey().substring("BLOG-".length()));
+        assertThat(secondNum).isEqualTo(firstNum + 1);
+
+        Article changedType = articleService.updateArticle(secondBlog.id(), new ArticleService.UpdateArticleRequest(
+                secondBlog.title(),
+                secondBlog.slug(),
+                ArticleType.VIDEO,
+                ArticleStatus.DRAFT,
+                targetDate,
+                null,
+                null,
+                Set.of()
+        ));
+        assertThat(changedType.type()).isEqualTo(ArticleType.VIDEO);
+        assertThat(changedType.referenceKey()).isEqualTo(secondBlog.referenceKey());
     }
 
     @Test

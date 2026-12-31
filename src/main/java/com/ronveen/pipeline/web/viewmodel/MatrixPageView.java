@@ -12,6 +12,7 @@ public record MatrixPageView(
         List<ArtefactType> columns,
         List<MatrixRowView> rows,
         List<Category> allCategories,
+        String query,
         ArticleStatus selectedStatus,
         ArticleType selectedType,
         Long selectedCategoryId,
@@ -19,7 +20,8 @@ public record MatrixPageView(
         LocalDate today
 ) {
     public boolean hasActiveFilters() {
-        return selectedStatus != null
+        return (query != null && !query.isBlank())
+                || selectedStatus != null
                 || selectedType != null
                 || selectedCategoryId != null
                 || showArchived;

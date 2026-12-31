@@ -32,6 +32,7 @@ public class ArticleService {
     private final ArtefactRepository artefactRepository;
     private final ArtefactTypeRepository artefactTypeRepository;
     private final ContentTypeArtefactRepository contentTypeArtefactRepository;
+    private final ReferenceKeyGenerator referenceKeyGenerator;
     private final Clock clock;
 
     public ArticleService(
@@ -39,12 +40,14 @@ public class ArticleService {
             ArtefactRepository artefactRepository,
             ArtefactTypeRepository artefactTypeRepository,
             ContentTypeArtefactRepository contentTypeArtefactRepository,
+            ReferenceKeyGenerator referenceKeyGenerator,
             Clock clock
     ) {
         this.articleRepository = articleRepository;
         this.artefactRepository = artefactRepository;
         this.artefactTypeRepository = artefactTypeRepository;
         this.contentTypeArtefactRepository = contentTypeArtefactRepository;
+        this.referenceKeyGenerator = referenceKeyGenerator;
         this.clock = clock;
     }
 
@@ -92,8 +95,10 @@ public class ArticleService {
     public Article createArticle(CreateArticleRequest request) {
         Objects.requireNonNull(request, "request must not be null");
         Instant now = Instant.now(clock);
+        String referenceKey = referenceKeyGenerator.nextKey(request.type());
 
         Article toSave = Article.create(
+                referenceKey,
                 request.title(),
                 request.slug(),
                 request.type(),
@@ -174,6 +179,21 @@ public class ArticleService {
     public Article findArticle(UUID articleId) {
         return articleRepository.findById(articleId)
                 .orElseThrow(() -> new NoSuchElementException("Article not found: " + articleId));
+    }
+
+    @Transactional(readOnly = true)
+    public Article findArticleByIdOrKey(String idOrKey) {
+        if (idOrKey == null || idOrKey.isBlank()) {
+            throw new NoSuchElementException("Article not found: " + idOrKey);
+        }
+        String trimmed = idOrKey.trim();
+        try {
+            UUID articleId = UUID.fromString(trimmed);
+            return findArticle(articleId);
+        } catch (IllegalArgumentException ignored) {
+            return articleRepository.findByReferenceKeyIgnoreCase(trimmed)
+                    .orElseThrow(() -> new NoSuchElementException("Article not found: " + trimmed));
+        }
     }
 
     @Transactional(readOnly = true)

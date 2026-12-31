@@ -307,6 +307,7 @@ class PipelineHealthEvaluatorTest {
     private static Article article(ArticleStatus status, LocalDate targetPublishDate) {
         return new Article(
                 UUID.randomUUID(),
+                "ART-0001",
                 "Test Article",
                 "test-article",
                 ArticleType.ARTICLE,

@@ -38,13 +38,14 @@ public class MatrixController {
 
     @GetMapping("/matrix")
     public String matrix(
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) ArticleStatus status,
             @RequestParam(required = false) ArticleType type,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(defaultValue = "false") boolean showArchived,
             Model model
     ) {
-        MatrixPageView page = viewAssembler.buildMatrixPage(status, type, categoryId, showArchived);
+        MatrixPageView page = viewAssembler.buildMatrixPage(q, status, type, categoryId, showArchived);
         model.addAttribute("page", page);
         return "matrix/index";
     }

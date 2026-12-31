@@ -16,10 +16,15 @@
     <td class="sticky left-0 z-10 min-w-[280px] max-w-[340px] border-r border-slate-200 bg-white px-4 py-3 align-top group-hover:bg-slate-50">
         <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <a href="/articles/${articleId}"
-                   class="block truncate text-sm font-semibold text-slate-900 hover:text-indigo-600">
-                    ${row.article().title()}
-                </a>
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="shrink-0 inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-indigo-700 ring-1 ring-inset ring-indigo-200/80">
+                        ${row.article().referenceKey()}
+                    </span>
+                    <a href="/articles/${articleId}"
+                       class="block truncate text-sm font-semibold text-slate-900 hover:text-indigo-600">
+                        ${row.article().title()}
+                    </a>
+                </div>
                 <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                     <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
                         ${row.article().type().displayName()}

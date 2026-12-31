@@ -15,6 +15,9 @@
                 <span class="inline-flex items-center rounded-md bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white">
                     ${item.artefactType().name()}
                 </span>
+                <span class="inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-indigo-700 ring-1 ring-inset ring-indigo-200/80">
+                    ${item.article().referenceKey()}
+                </span>
                 @if(item.artefact().dueDate() != null)
                     <time datetime="${UiFormatters.isoDate(item.artefact().dueDate())}"
                           class="text-xs font-semibold ${item.isOverdue() ? "text-red-600" : (item.isDueToday() ? "text-amber-700" : "text-slate-600")}">

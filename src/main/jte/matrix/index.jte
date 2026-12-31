@@ -36,6 +36,14 @@
 
         <search class="mb-5 block rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
             <form method="get" action="/matrix" class="flex flex-wrap items-end gap-3">
+                <div class="min-w-[180px] flex-1 sm:max-w-[240px]">
+                    <label for="filter-query" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Search</label>
+                    <input id="filter-query" name="q" type="search"
+                           value="${page.query() != null ? page.query() : ""}"
+                           placeholder="Key (VID-0001) or title…"
+                           class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+
                 <div class="min-w-[140px] flex-1 sm:flex-none">
                     <label for="filter-status" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Status</label>
                     <select id="filter-status" name="status"
