@@ -78,8 +78,9 @@
         </div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div class="min-w-[900px]">
-                <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div class="min-w-[944px]">
+                <div class="grid grid-cols-[2.75rem_repeat(7,minmax(0,1fr))] border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <div class="border-r border-slate-200 py-2.5 text-[11px] text-slate-400" title="ISO week number">Wk</div>
                     <div class="py-2.5">Mon</div>
                     <div class="py-2.5">Tue</div>
                     <div class="py-2.5">Wed</div>
@@ -91,7 +92,14 @@
 
                 <div class="divide-y divide-slate-200">
                     @for(List<CalendarDayView> week : page.weeks())
-                        <div class="grid grid-cols-7 divide-x divide-slate-200">
+                        !{int weekNumber = week.getFirst().isoWeekNumber();}
+                        <div class="grid grid-cols-[2.75rem_repeat(7,minmax(0,1fr))] divide-x divide-slate-200">
+                            <div class="flex items-start justify-center bg-slate-50/70 pt-2.5 text-[11px] font-semibold tabular-nums text-slate-400"
+                                 data-week="${weekNumber}"
+                                 aria-label="Week ${weekNumber}"
+                                 title="Week ${weekNumber}">
+                                ${weekNumber}
+                            </div>
                             @for(CalendarDayView day : week)
                                 <section aria-label="${UiFormatters.fullDate(day.date())}"
                                          data-date="${UiFormatters.isoDate(day.date())}"

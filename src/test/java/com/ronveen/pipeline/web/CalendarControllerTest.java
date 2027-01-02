@@ -176,9 +176,13 @@ class CalendarControllerTest {
                 });
 
         // Verify rendered HTML via MockMvc
+        int firstWeekNumber = page.weeks().getFirst().getFirst().isoWeekNumber();
         mockMvc.perform(get("/calendar"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(page.monthLabel())))
+                .andExpect(content().string(containsString("title=\"ISO week number\"")))
+                .andExpect(content().string(containsString("data-week=\"" + firstWeekNumber + "\"")))
+                .andExpect(content().string(containsString("aria-label=\"Week " + firstWeekNumber + "\"")))
                 .andExpect(content().string(containsString("href=\"/calendar?month=" + currentMonth.minusMonths(1) + "\"")))
                 .andExpect(content().string(containsString("href=\"/calendar?month=" + currentMonth.plusMonths(1) + "\"")))
                 // Main content items in purple with referenceKey, title, and link to detail page
