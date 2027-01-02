@@ -1,6 +1,7 @@
 package com.ronveen.pipeline.web;
 
 import com.ronveen.pipeline.artefact.ArtefactRepository;
+import com.ronveen.pipeline.artefact.ArtefactStatus;
 import com.ronveen.pipeline.artefact.ArtefactType;
 import com.ronveen.pipeline.artefact.ArtefactTypeRepository;
 import com.ronveen.pipeline.artefact.ArtefactWithType;
@@ -16,6 +17,10 @@ import com.ronveen.pipeline.health.PipelineHealthEvaluator;
 import com.ronveen.pipeline.health.PipelineWarning;
 import com.ronveen.pipeline.web.viewmodel.ArticleDetailView;
 import com.ronveen.pipeline.web.viewmodel.ArticleFormView;
+import com.ronveen.pipeline.web.viewmodel.CalendarContentItemView;
+import com.ronveen.pipeline.web.viewmodel.CalendarDayView;
+import com.ronveen.pipeline.web.viewmodel.CalendarDeliverableItemView;
+import com.ronveen.pipeline.web.viewmodel.CalendarPageView;
 import com.ronveen.pipeline.web.viewmodel.DueSoonGroup;
 import com.ronveen.pipeline.web.viewmodel.DueSoonItemView;
 import com.ronveen.pipeline.web.viewmodel.DueSoonPageView;
@@ -25,7 +30,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -231,6 +239,110 @@ public class PipelineViewAssembler {
         }
 
         return new DueSoonPageView(groups, openArtefacts.size(), today);
+    }
+
+    @Transactional(readOnly = true)
+    public CalendarPageView buildCalendarPage(YearMonth requestedMonth) {
+        LocalDate today = today();
+        YearMonth currentMonth = YearMonth.from(today);
+        YearMonth targetMonth = (requestedMonth != null) ? requestedMonth : currentMonth;
+
+        LocalDate firstOfMonth = targetMonth.atDay(1);
+        LocalDate lastOfMonth = targetMonth.atEndOfMonth();
+        LocalDate gridStart = firstOfMonth.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate gridEnd = lastOfMonth.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+
+        Map<Long, ArtefactType> activeTypesById = activeColumns().stream()
+                .collect(Collectors.toMap(ArtefactType::id, Function.identity()));
+
+        List<Article> activeArticles = articleService.findArticles(false);
+        List<UUID> articleIds = activeArticles.stream().map(Article::id).toList();
+        Map<UUID, List<ArticleArtefact>> artefactsByArticleId = articleIds.isEmpty()
+                ? Map.of()
+                : artefactRepository.findByArticleIdIn(articleIds).stream()
+                        .collect(Collectors.groupingBy(ArticleArtefact::articleId));
+
+        Map<LocalDate, List<CalendarContentItemView>> contentByDate = new LinkedHashMap<>();
+        Map<LocalDate, List<CalendarDeliverableItemView>> deliverablesByDate = new LinkedHashMap<>();
+
+        int visibleContentCount = 0;
+        int visibleDeliverableCount = 0;
+
+        for (Article article : activeArticles) {
+            List<ArticleArtefact> articleArtefacts = artefactsByArticleId.getOrDefault(article.id(), List.of());
+            boolean hasOverdueDeliverable = false;
+
+            for (ArticleArtefact artefact : articleArtefacts) {
+                ArtefactType type = activeTypesById.get(artefact.artefactTypeId());
+                if (type == null) {
+                    continue;
+                }
+                boolean overdue = artefact.status() != ArtefactStatus.DONE
+                        && artefact.dueDate() != null
+                        && artefact.dueDate().isBefore(today);
+                if (overdue) {
+                    hasOverdueDeliverable = true;
+                }
+                LocalDate dueDate = artefact.dueDate();
+                if (dueDate != null && !dueDate.isBefore(gridStart) && !dueDate.isAfter(gridEnd)) {
+                    deliverablesByDate
+                            .computeIfAbsent(dueDate, ignored -> new ArrayList<>())
+                            .add(new CalendarDeliverableItemView(artefact, type, article, overdue));
+                    visibleDeliverableCount++;
+                }
+            }
+
+            LocalDate targetDate = article.targetPublishDate();
+            if (targetDate != null && !targetDate.isBefore(gridStart) && !targetDate.isAfter(gridEnd)) {
+                contentByDate
+                        .computeIfAbsent(targetDate, ignored -> new ArrayList<>())
+                        .add(new CalendarContentItemView(article, hasOverdueDeliverable));
+                visibleContentCount++;
+            }
+        }
+
+        Comparator<CalendarContentItemView> contentOrder = Comparator
+                .comparing((CalendarContentItemView item) -> item.article().referenceKey(), Comparator.nullsLast(String::compareToIgnoreCase))
+                .thenComparing(item -> item.article().title(), String.CASE_INSENSITIVE_ORDER);
+
+        Comparator<CalendarDeliverableItemView> deliverableOrder = Comparator
+                .comparingInt((CalendarDeliverableItemView item) -> item.artefactType().sortOrder())
+                .thenComparing(item -> item.article().referenceKey(), Comparator.nullsLast(String::compareToIgnoreCase))
+                .thenComparing(item -> item.artefactType().name(), String.CASE_INSENSITIVE_ORDER);
+
+        List<List<CalendarDayView>> weeks = new ArrayList<>();
+        LocalDate cursor = gridStart;
+        while (!cursor.isAfter(gridEnd)) {
+            List<CalendarDayView> week = new ArrayList<>(7);
+            for (int dayIndex = 0; dayIndex < 7; dayIndex++) {
+                List<CalendarContentItemView> dayContent = contentByDate.getOrDefault(cursor, List.of()).stream()
+                        .sorted(contentOrder)
+                        .toList();
+                List<CalendarDeliverableItemView> dayDeliverables = deliverablesByDate.getOrDefault(cursor, List.of()).stream()
+                        .sorted(deliverableOrder)
+                        .toList();
+                week.add(new CalendarDayView(
+                        cursor,
+                        YearMonth.from(cursor).equals(targetMonth),
+                        cursor.isEqual(today),
+                        dayContent,
+                        dayDeliverables
+                ));
+                cursor = cursor.plusDays(1);
+            }
+            weeks.add(List.copyOf(week));
+        }
+
+        return new CalendarPageView(
+                targetMonth,
+                targetMonth.minusMonths(1),
+                targetMonth.plusMonths(1),
+                currentMonth,
+                today,
+                List.copyOf(weeks),
+                visibleContentCount,
+                visibleDeliverableCount
+        );
     }
 
     @Transactional(readOnly = true)

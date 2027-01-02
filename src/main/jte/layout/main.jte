@@ -77,6 +77,10 @@
                class="rounded-lg px-3.5 py-2 text-sm font-medium transition ${"duesoon".equals(activeNav) ? "bg-slate-700 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"}">
                 Due Soon
             </a>
+            <a href="/calendar"
+               class="rounded-lg px-3.5 py-2 text-sm font-medium transition ${"calendar".equals(activeNav) ? "bg-slate-700 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"}">
+                Calendar
+            </a>
             <a href="/settings"
                class="rounded-lg px-3.5 py-2 text-sm font-medium transition ${"settings".equals(activeNav) ? "bg-slate-700 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"}">
                 Settings
@@ -113,7 +117,7 @@
 
 <nav aria-label="Mobile navigation"
      class="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-4 text-xs font-medium">
+    <div class="grid grid-cols-5 text-xs font-medium">
         <a href="/matrix"
            class="flex min-h-[52px] flex-col items-center justify-center gap-0.5 ${"matrix".equals(activeNav) ? "text-indigo-600 font-semibold" : "text-slate-600"}">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -131,6 +135,14 @@
                 <path d="M12 7v5l3 3"/>
             </svg>
             <span>Due Soon</span>
+        </a>
+        <a href="/calendar"
+           class="flex min-h-[52px] flex-col items-center justify-center gap-0.5 ${"calendar".equals(activeNav) ? "text-indigo-600 font-semibold" : "text-slate-600"}">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+            <span>Calendar</span>
         </a>
         <a href="/articles/new"
            class="flex min-h-[52px] flex-col items-center justify-center gap-0.5 ${"new".equals(activeNav) ? "text-indigo-600 font-semibold" : "text-slate-600"}">
